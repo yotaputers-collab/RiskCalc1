@@ -32,8 +32,8 @@ model Membership {
   role       Role     @default(ASSESSOR)
   createdAt DateTime @default(now()) @db.Timestamp(6)
 
-  org      Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade, map: OrgMembership)
-  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade, map: UserMembership)
+  org      Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade, map: "OrgMembership")
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade, map: "UserMembership")
 }
 
 enum Role {
@@ -221,7 +221,6 @@ model AgentJob {
 
   assessment    RiskAssessment   @relation("AssessmentAgentJob", fields: [assessmentId], references: [id], onDelete: Cascade)
   org            Organisation     @relation("OrgAgentJob", fields: [orgId], references: [id], onDelete: Cascade)
-
   stepReviews    AgentStepReview[] @relation("AgentStepReviewJob")
 
   @@index([assessmentId])
