@@ -6,6 +6,7 @@ export interface AgentJobState {
   status: 'RUNNING' | 'AWAITING_REVIEW' | 'COMPLETED' | 'FAILED';
   currentStep: number;
   workingMemory: any;
+  contradictions?: any[];
   approvedSteps: Record<number, { value: any; provenance: string[]; timestamp: Date }>;
   userOverrides: Record<number, any>;
   orgMemory: {

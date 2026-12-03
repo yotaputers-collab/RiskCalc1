@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { PrismaClient } from '@prisma/client';
 import { prisma } from '@/services/prisma.service';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -16,6 +17,7 @@ export interface AuthenticatedRequest extends Request {
     email: string;
     azureId: string;
   };
+  prisma?: PrismaClient;
 }
 
 // FIX: Proper async Express middleware with next(err) pattern

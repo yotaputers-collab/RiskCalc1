@@ -1,4 +1,6 @@
 import { ToolOrchestrationService } from '../tool-orchestration.service';
+import { describe, it, expect } from 'vitest';
+import { AssessmentContext } from '../../tool-orchestration.types';
 
 describe('ToolOrchestrationService', () => {
   it('should register tools and invoke them', async () => {
@@ -11,7 +13,21 @@ describe('ToolOrchestrationService', () => {
       estimateConfidence: () => 90,
     });
     
-    const result = await service.invoke('test.tool', {}, { assessmentId: 'a1', orgId: 'o1' });
+    const context: AssessmentContext = {
+      assessmentId: 'a1',
+      orgId: 'o1',
+      userId: 'u1',
+      currentStep: 1,
+      approvedSteps: {},
+      userOverrides: {},
+      orgMemory: {
+        avgActualLoss: 0,
+        controlEffectiveness: {},
+        priorAssessments: [],
+      },
+    };
+
+    const result = await service.invoke('test.tool', {}, context);
     
     expect(result.data).toBe('result');
     expect(result.confidence).toBe(90);
@@ -19,7 +35,22 @@ describe('ToolOrchestrationService', () => {
   
   it('should throw for unknown tool', async () => {
     const service = new ToolOrchestrationService();
-    await expect(service.invoke('unknown.tool', {}, { assessmentId: 'a1', orgId: 'o1' }))
+    
+    const context: AssessmentContext = {
+      assessmentId: 'a1',
+      orgId: 'o1',
+      userId: 'u1',
+      currentStep: 1,
+      approvedSteps: {},
+      userOverrides: {},
+      orgMemory: {
+        avgActualLoss: 0,
+        controlEffectiveness: {},
+        priorAssessments: [],
+      },
+    };
+
+    await expect(service.invoke('unknown.tool', {}, context))
       .rejects.toThrow('Tool not found: unknown.tool');
   });
 });

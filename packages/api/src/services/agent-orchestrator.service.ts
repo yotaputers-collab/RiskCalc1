@@ -87,7 +87,7 @@ export class AgentOrchestrator {
           status: 'AWAITING_REVIEW',
           currentStep: materialContradictions[0].step,
           workingMemory: {
-            ...job.workingMemory,
+            ...(job.workingMemory as Record<string, any>),
             [`step${step}Contradiction`]: materialContradictions,
           },
         },
@@ -107,7 +107,7 @@ export class AgentOrchestrator {
         data: {
           status: 'AWAITING_REVIEW',
           workingMemory: {
-            ...job.workingMemory,
+            ...(job.workingMemory as Record<string, any>),
             [`step${step}Estimate`]: { estimate, confidence, provenance },
           },
         },

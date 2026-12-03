@@ -35,13 +35,13 @@ const SimulationDataSchema = z.object({
 });
 
 const AssessmentUpdateBodySchema = z.object({
-  step: z.enum([1, 2, 3, 4, 5, 6]),
+  step: z.enum(['1', '2', '3', '4', '5', '6']),
   data: z.object({
-    tef?: TEFDataSchema,
-    vulnerability?: VulnerabilityDataSchema,
-    lossMagnitude?: LossMagnitudeDataSchema,
-    controls?: ControlsDataSchema,
-    simulation?: SimulationDataSchema,
+    tef: TEFDataSchema.optional(),
+    vulnerability: VulnerabilityDataSchema.optional(),
+    lossMagnitude: LossMagnitudeDataSchema.optional(),
+    controls: ControlsDataSchema.optional(),
+    simulation: SimulationDataSchema.optional(),
   }),
 });
 

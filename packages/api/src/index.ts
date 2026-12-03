@@ -101,10 +101,10 @@ app.get('/api/auth/callback', async (req, res) => {
     });
 
     await prisma.membership.upsert({
-      where: { orgId_userId: { orgId: req.query.orgId as string, userId: user.id } },
+      where: { orgId_userId: { orgId: (req.query.orgId as string) || '', userId: user.id } },
       update: { role: 'ASSESSOR' },
       create: {
-        orgId: req.query.orgId as string,
+        orgId: (req.query.orgId as string) || '',
         userId: user.id,
         role: 'ASSESSOR',
       },
@@ -112,7 +112,7 @@ app.get('/api/auth/callback', async (req, res) => {
 
     const jwtToken = jwt.sign(
       { userId: user.id, orgId: req.query.orgId, role: 'ASSESSOR' },
-      process.env.JWT_SECRET,
+      process.env.JWT_SECRET || 'dev-secret-change-in-production',
       { expiresIn: '8h' }
     );
 
@@ -193,7 +193,7 @@ app.post('/api/risk-assessments/:orgId', authenticate, async (req: Authenticated
   
   try {
     const body = createValidation.parse(req.body);
-    const assessmentData = {
+    assessmentData = {
       ...body,
       orgId: req.orgId!,
       currentStep: 1,
@@ -233,7 +233,7 @@ app.patch('/api/risk-assessments/:orgId/:assessmentId', authenticate, async (req
     };
     
     // Only update TEF if step >= 3
-    if (step >= 3 && data?.tef) {
+    if (Number(step) >= 3 && data?.tef) {
       await prisma.tef.upsert({
         where: { assessmentId: assessment.id },
         update: { min: data.tef.min, likely: data.tef.likely, max: data.tef.max },
@@ -242,8 +242,8 @@ app.patch('/api/risk-assessments/:orgId/:assessmentId', authenticate, async (req
     }
     
     // Only update vulnerability if step >= 4
-    if (step >= 4 && data?.vulnerability) {
-      await prisma.vulnerabilityProbabilities.upsert({
+    if (Number(step) >= 4 && data?.vulnerability) {
+      await prisma.vulnProbabilities.upsert({
         where: { assessmentId: assessment.id },
         update: {
           min: data.vulnerability.min,
@@ -262,27 +262,27 @@ app.patch('/api/risk-assessments/:orgId/:assessmentId', authenticate, async (req
     }
     
     // Only update loss magnitude if step >= 5
-    if (step >= 5 && data?.lossMagnitude) {
+    if (Number(step) >= 5 && data?.lossMagnitude) {
       await prisma.lossMagnitude.upsert({
         where: { assessmentId: assessment.id },
         update: {
           min: data.lossMagnitude.min,
           likely: data.lossMagnitude.likely,
           max: data.lossMagnitude.max,
-          lossEventType: data.lossMagnitude.lossEventType,
+          lossEventType: data.lossMagnitude.lossEventType as any,
         },
         create: {
           min: data.lossMagnitude.min,
           likely: data.lossMagnitude.likely,
           max: data.lossMagnitude.max,
-          lossEventType: data.lossMagnitude.lossEventType,
+          lossEventType: data.lossMagnitude.lossEventType as any,
           assessmentId: assessment.id,
         },
       });
     }
     
     // Only update controls if step >= 6
-    if (step >= 6 && data?.controls) {
+    if (Number(step) >= 6 && data?.controls) {
       await prisma.controls.upsert({
         where: { assessmentId: assessment.id },
         update: {
@@ -305,7 +305,7 @@ app.patch('/api/risk-assessments/:orgId/:assessmentId', authenticate, async (req
       });
     }
     
-    if (step >= 6 && data?.simulation) {
+    if (Number(step) >= 6 && data?.simulation) {
       await prisma.simulation.upsert({
         where: { assessmentId: assessment.id },
         create: {
