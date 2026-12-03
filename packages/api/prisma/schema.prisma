@@ -1,0 +1,253 @@
+// FAIR Risk Management Platform - Database Schema
+// Multi-organisation with org_id data isolation
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Organisation & Multi-tenancy
+// ============================================================================
+model Organisation {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String   @unique
+  industry String   @default("Financial Services")
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  updatedAt DateTime @updatedAt @db.Timestamp(6)
+
+  // RBAC: users belong to orgs via membership
+  memberships Membership[]
+
+  // Risk assessments scoped to this org
+  riskAssessments RiskAssessment[]
+}
+
+model Membership {
+  id         String   @id @default(uuid()) @db.Uuid
+  orgId      String   @db.Uuid
+  userId     String
+  role       Role     @default(ASSESSOR)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+
+  org      Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum Role {
+  ADMIN
+  RISK_OFFICER
+  ASSESSOR
+  AUDITOR
+  VIEWER
+}
+
+model User {
+  id            String          @id @default(uuid()) @db.Uuid
+  email         String          @unique
+  name          String
+  azureId       String?         @unique // Azure AD object ID
+  createdAt    DateTime        @default(now()) @db.Timestamp(6)
+  updatedAt    DateTime        @updatedAt @db.Timestamp(6)
+  memberships Membership[]
+}
+
+// ============================================================================
+// FAIR Risk Assessment Wizard
+// ============================================================================
+model RiskAssessment {
+  id               String   @id @default(uuid()) @db.Uuid
+  orgId            String   @db.Uuid
+  name             String
+  status           AssessmentStatus @default(DRAFT)
+  currentStep      Int      @default(1)
+
+  // Step 1: Organisation & Context
+  industry         String?
+  assessmentPurpose String?
+
+  // Step 2: Scenario
+  scenarioType     ScenarioType
+  threatActor      String?
+
+  // Step 3: Threat Event Frequency (TEF)
+  tef              TEF?
+
+  // Step 4: Vulnerability
+  threatCapability String?
+  vulnerabilityProbability VulnProbabilities?
+
+  // Step 5: Loss Magnitude
+  lossMagnitude   LossMagnitude?
+
+  // Step 6: Controls & Simulation
+  controls         Controls?
+  simulation        Simulation?
+
+  // Metadata
+  createdBy       String?  @db.Uuid
+  createdAt       DateTime @default(now()) @db.Timestamp(6)
+  updatedAt       DateTime @updatedAt @db.Timestamp(6)
+
+  // Semi-autonomous agent extensions
+  agentJobId      String?  @db.Uuid
+  userOverrides   Json?    // per-step constraints from human review
+  provenanceChain Json?    // full trace: step → tool → result → estimate → decision
+
+  org              Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, status])
+}
+
+enum AssessmentStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}
+
+enum ScenarioType {
+  CREDENTIAL_THEFT
+  DATA_BREACH
+  FRAUD
+  DISRUPTION
+  REPUTATIONAL
+}
+
+// TEF: Threat Event Frequency
+model TEF {
+  id               String   @id @default(uuid()) @db.Uuid
+  assessmentId    String   @db.Uuid
+  min             Int?
+  likely          Int?
+  max             Int?
+  currency        String  @default("NGN")
+
+  assessment RiskAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+}
+
+// Vulnerability: Min/Likely/Max probabilities
+model VulnProbabilities {
+  id               String   @id @default(uuid()) @db.Uuid
+  assessmentId    String   @db.Uuid
+  min             Int?
+  likely          Int?
+  max             Int?
+  threatCapability String?
+
+  assessment RiskAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+}
+
+// Loss Magnitude: Min/Likely/Max
+model LossMagnitude {
+  id               String   @id @default(uuid()) @db.Uuid
+  assessmentId    String   @db.Uuid
+  min             BigInt
+  likely          BigInt
+  max             BigInt
+  currency        String  @default("NGN")
+  lossEventType  LossEventType @default(FRAUD)
+
+  assessment RiskAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+}
+
+enum LossEventType {
+  BUSINESS_INTERUPTION
+  FUNDS_TRANSFER_FRAUD
+  DATA_BREACH
+  REGULATORY_FINE
+}
+
+// Controls & Simulation
+model Controls {
+  id               String   @id @default(uuid()) @db.Uuid
+  assessmentId    String   @db.Uuid
+  mfaEnabled      Boolean  @default(false)
+  emailFiltering  Boolean  @default(false)
+  edrEnabled      Boolean  @default(false)
+  dlpEnabled      Boolean  @default(false)
+  sandboxing      Boolean  @default(false)
+  zeroTrust       Boolean  @default(false)
+
+  simulation Simulation?
+}
+
+model Simulation {
+  id               String   @id @default(uuid()) @db.Uuid
+  assessmentId    String   @db.Uuid
+  iterations      Int      @default(1000)
+  status          SimulationStatus @default(PENDING)
+  results         Json?
+  completedAt     DateTime?
+
+  controls Controls @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+}
+
+enum SimulationStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+// ============================================================================
+// Semi-Autonomous Agent Models
+// ============================================================================
+enum AgentJobStatus {
+  RUNNING
+  AWAITING_REVIEW
+  COMPLETED
+  FAILED
+}
+
+enum AgentReviewDecision {
+  APPROVED
+  MODIFIED
+  REJECTED
+}
+
+model AgentJob {
+  id             String           @id @default(uuid()) @db.Uuid
+  assessmentId   String           @db.Uuid
+  orgId          String           @db.Uuid
+  status         AgentJobStatus   @default(RUNNING)
+  currentStep    Int              @default(0)
+  workingMemory  Json?
+  createdAt      DateTime         @default(now()) @db.Timestamp(6)
+  updatedAt      DateTime         @updatedAt @db.Timestamp(6)
+
+  assessment    RiskAssessment   @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  org            Organisation     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([assessmentId])
+  @@index([orgId, status])
+}
+
+model AgentStepReview {
+  id              String              @id @default(uuid()) @db.Uuid
+  agentJobId      String              @db.Uuid
+  step            Int
+  agentEstimate   Json
+  humanDecision   AgentReviewDecision
+  humanValue      Json?
+  reviewedAt      DateTime            @default(now()) @db.Timestamp(6)
+
+  job             AgentJob            @relation(fields: [agentJobId], references: [id], onDelete: Cascade)
+
+  @@index([agentJobId])
+}
+
+model OrgMemory {
+  id                    String   @id @default(uuid()) @db.Uuid
+  orgId                 String   @unique @db.Uuid
+  avgActualLoss         Float?
+  controlEffectiveness  Json     // { controlName: effectiveness }
+  priorAssessmentCount  Int      @default(0)
+  updatedAt             DateTime @updatedAt @db.Timestamp(6)
+
+  @@index([orgId])
+}

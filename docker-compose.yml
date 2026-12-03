@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: fair-risk-db
+    environment:
+      POSTGRES_USER: fairrisk
+      POSTGRES_PASSWORD: fairrisk
+      POSTGRES_DB: fairrisk
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fairrisk -d fairrisk"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for BullMQ
+  redis:
+    image: redis:7-alpine
+    container_name: fair-risk-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API Service
+  api:
+    build:
+      context: ./packages/api
+      dockerfile: Dockerfile
+    container_name: fair-risk-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DATABASE_URL=postgresql://fairrisk:fairrisk@postgres:5432/fairrisk?schema=public
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=
+      - REDIS_DB=0
+      - JWT_SECRET=${JWT_SECRET:-fair-risk-secret}
+      - AZURE_AD_CLIENT_ID=${AZURE_AD_CLIENT_ID}
+      - AZURE_AD_CLIENT_SECRET=${AZURE_AD_CLIENT_SECRET}
+      - AZURE_AD_TENANT_ID=${AZURE_AD_TENANT_ID}
+      - AZURE_AD_TOKEN_URL=${AZURE_AD_TOKEN_URL:-https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token}
+      - AZURE_AD_REDIRECT_URI=${AZURE_AD_REDIRECT_URI:-http://localhost:5173/auth/callback}
+      - FRONTEND_URL=http://localhost:5173
+      - SIEM_API_KEY=${SIEM_API_KEY}
+      - SIEM_BASE_URL=${SIEM_BASE_URL:-http://host.docker.internal:3001}
+      - VAPT_API_KEY=${VAPT_API_KEY}
+      - VAPT_BASE_URL=${VAPT_BASE_URL:-http://host.docker.internal:3002}
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  # Web Frontend
+  web:
+    build:
+      context: ./packages/web
+      dockerfile: Dockerfile
+    container_name: fair-risk-web
+    depends_on:
+      - api
+    environment:
+      - VITE_API_URL=http://localhost:3000
+      - VITE_AZURE_AD_CLIENT_ID=${VITE_AZURE_AD_CLIENT_ID}
+      - VITE_AZURE_AD_TENANT_ID=${VITE_AZURE_AD_TENANT_ID}
+      - VITE_AZURE_AD_REDIRECT_URI=${VITE_AZURE_AD_REDIRECT_URI:-http://localhost:5173/auth/callback}
+    ports:
+      - "5173:5173"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:

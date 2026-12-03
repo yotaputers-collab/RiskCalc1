@@ -1,0 +1,164 @@
+======================================================================
+SHEET: Executive_Dashboard dims 19x8
+'FEDERAL MORTGAGE BANK - CYBER RISK MANAGEMENT FRAMEWORK V2.0' | None | None | None | None | None | None | None
+None | None | None | None | None | None | None | None
+None | None | None | None | None | None | None | None
+'SIMULATION CONTROLS' | None | None | 'Total Residual Risk' | 688696978.9578102 | None | None | None
+'Number of Iterations:' | 1000 | None | 'Appetite Remaining' | -638696978.9578102 | None | None | None
+'Simulation Date:' | datetime.datetime(2026, 3, 24, 14, 9) | None | None | None | None | None | None
+'Data Source Verification:' | 'All inputs from public reports (2024-2025)' | None | None | None | None | None | None
+None | None | None | None | None | None | None | None
+'RISK SUMMARY' | None | None | 'RISK APPETITE:' | None | 'PUBLIC DATA SOURCES' | None | None
+'Total Average Risk:' | 688696978.9578102 | None | 'Annual Risk Appetite (₦):' | 50000000 | '• 🇳🇬 CBN - Fraud Reports 2024, RBS Framework 2025' | None | None
+'Total P90 Risk:' | 1390587625.5507095 | None | 'Risk Appetite Status:' | 'EXCEEDS APPETITE' | '• 🇳🇬 NITDA - Cybersecurity Guidelines 2024' | None | None
+'Total P95 Risk:' | 1708735672.8642502 | None | None | None | '• 🇳🇬 NDPA 2023 / NDPC - Data Protection Act' | None | None
+None | None | None | None | None | '• 🇳🇬 NIBSS - Fraud Statistics 2024' | None | None
+'RISKS BY EXPOSURE' | None | None | None | None | '• 🌍 Verizon DBIR 2024 - Global breach data' | None | None
+'Rank' | 'Scenario' | 'Residual Risk (₦)' | 'Risk Level — (Low/Medium/High/Critical)' | None | '• 🌍 IBM Cost of Data Breach 2024' | None | None
+1 | 'Phishing Attack - Staff Credential Theft' | 416719824.42931145 | 'CRITICAL' | None | '• 🌍 Proofpoint State of the Phish 2024' | None | None
+2 | 'massive data Breach' | 254459415.2959168 | 'HIGH' | None | '• 🌍 Sophos State of Ransomware 2024' | None | None
+3 | 'Database Corruption / Data Integrity Attack' | 10289155.599632662 | 'LOW' | None | '• 🌍 Gartner Reports 2024' | None | None
+4 | 'Ransomware Attack - Critical Systems' | 7228583.632949208 | 'LOW' | None | '• 🌍 MITRE ATT&CK v14' | None | None
+======================================================================
+SHEET: Risk_Register dims 6x7
+'Risk ID' | 'Risk Scenario Name' | 'Inherent Risk (Avg ₦)--Risk before controls' | 'Residual Risk (Avg ₦) — Current risk after controls.' | 'Control Effectiveness (%)' | 'Risk Level — (Low/Medium/High/Critical)' | None
+'SCN-01' | 'Phishing Attack - Staff Credential Theft' | 607688169.0077813 | 416719824.42931145 | 0.31425384649215465 | 'CRITICAL' | None
+'SCN-02' | 'Ransomware Attack - Critical Systems' | 839597435.455063 | 7228583.632949208 | 0.9913904172074665 | 'LOW' | None
+'SCN-03' | 'Database Corruption / Data Integrity Attack' | 65786002.00423516 | 10289155.599632662 | 0.8435965815498216 | 'LOW' | None
+'SCN-04' | 'massive data Breach' | 5989634973.314379 | 254459415.2959168 | 0.9575167073737199 | 'HIGH' | None
+None | 'TOTALS' | 7502706579.781458 | 688696978.9578102 | None | None | None
+======================================================================
+SHEET: Control_Library dims 21x9
+'Control ID' | 'Control Name' | 'Category' | 'TEF Red' | 'Vuln Red' | 'LM Red' | 'Cost (₦)' | 'Status' | 'Source'
+'CTRL-001' | 'Next-Gen Firewall with IPS/IDS' | 'Technical' | 0.35 | 0.3 | 0.15 | 8000000 | 'Implemented' | 'NIST SP 800-41 | CBN Cybersecurity Framework 2024'
+'CTRL-002' | 'Endpoint Detection & Response (EDR)' | 'Technical' | 0.3 | 0.4 | 0.25 | 18000000 | 'Partial' | 'MITRE ATT&CK v14 | Gartner EDR MQ 2024'
+'CTRL-003' | 'MFA for All Users' | 'Technical' | 0 | 0.7 | 0 | 5000000 | 'Not Implemented' | 'NIST SP 800-63B | CBN RBS 2025'
+'CTRL-004' | 'Security Awareness Training' | 'Administrative' | 0.25 | 0.25 | 0 | 3000000 | 'Implemented' | 'SANS Security Awareness 2024 | NDPC Guidelines'
+'CTRL-005' | 'Phishing Simulation Program' | 'Administrative' | 0.2 | 0.2 | 0 | 2000000 | 'Not Implemented' | 'Proofpoint State of the Phish 2024'
+'CTRL-006' | 'SIEM / Log Management' | 'Technical' | 0.15 | 0.25 | 0.2 | 15000000 | 'Implemented' | 'Gartner SIEM MQ 2024 | CBN Audit Requirements'
+'CTRL-007' | 'Vulnerability Management Program' | 'Technical' | 0.2 | 0.3 | 0.15 | 6000000 | 'Not Implemented' | 'CISA BOD 22-01 | Tenable Report 2024'
+'CTRL-008' | 'Patch Management (Automated)' | 'Technical' | 0.25 | 0.25 | 0.1 | 5000000 | 'Not Implemented' | 'CISA BOD 22-01 | NIST SP 800-40'
+'CTRL-009' | 'Network Segmentation' | 'Technical' | 0.2 | 0.25 | 0.2 | 7000000 | 'Implemented' | 'SANS SEC501 | NIST SP 800-207'
+'CTRL-010' | 'Immutable Backups' | 'Technical' | 0 | 0.15 | 0.7 | 8000000 | 'Implemented' | 'NIST SP 800-111 | Rubrik Zero Trust 2024'
+'CTRL-011' | 'Incident Response Plan' | 'Administrative' | 0.1 | 0.2 | 0.4 | 5000000 | 'Implemented' | 'NIST SP 800-61 | CBN Incident Management'
+'CTRL-012' | 'Penetration Testing (Annual)' | 'Administrative' | 0.1 | 0.2 | 0.1 | 8000000 | 'implemented' | 'PTES Standard | NITDA Guidelines'
+'CTRL-013' | 'Cyber Insurance (₦1B)' | 'Transfer' | 0 | 0 | 0.7 | 150000000 | 'Not Implemented' | 'Marsh Cyber Insurance | CBN Guidelines'
+'CTRL-014' | 'Data Loss Prevention (DLP)' | 'Technical' | 0 | 0.3 | 0.45 | 15000000 | 'Implemented' | 'Gartner DLP MQ 2024 | NIST SP 800-53'
+'CTRL-015' | 'O365 Advanced Threat Protection' | 'Technical' | 0.45 | 0.2 | 0.1 | 6000000 | 'Not Implemented' | 'Proofpoint Email Security | Mimecast'
+'CTRL-016' | 'Database Activity Monitoring' | 'Technical' | 0 | 0.35 | 0.35 | 10000000 | 'Not Implemented' | 'Gartner DAM Guide | NIST SP 800-53'
+'CTRL-017' | 'Privileged Access Management (PAM)' | 'Technical' | 0 | 0.45 | 0.3 | 12000000 | 'Not Implemented' | 'Gartner PAM MQ 2024 | NIST SP 800-53'
+'CTRL-018' | 'Third-Party Risk Management' | 'Administrative' | 0.15 | 0.2 | 0.2 | 8000000 | 'Not Implemented' | 'Shared Assessments TPRM | CBN Vendor Guidelines'
+'CTRL-019' | 'Dark Web Monitoring' | 'Administrative' | 0.1 | 0.1 | 0.1 | 5000000 | 'Not Implemented' | 'Gartner Dark Web | NIBSS Fraud 2024'
+'CTRL-020' | 'Disaster Recovery with Testing' | 'Technical' | 0 | 0.2 | 0.6 | 10000000 | 'Partial' | 'ISO 22301:2019 | CBN BCP Guidelines'
+======================================================================
+SHEET: SCN_01 dims 1037x11
+'Scenario ID' | 'SCN-01' | None | None | None | None | None | None | None | None | None
+'Scenario Name' | 'Phishing Attack - Staff Credential Theft' | None | None | None | None | 'Risk Summary' | None | None | None | None
+'Asset at Risk' | 'Email System / Staff Credentials/BEC' | None | None | None | None | 'Metric' | 'Value' | None | None | None
+'Threat Actor' | 'Cybercriminal / Fraud Group' | None | None | None | None | 'Average Risk' | 416719824.42931145 | None | None | None
+'Key Risk Factor' | 'HIGH - 74% of breaches involve human element (Verizon DBIR 2024)' | None | None | None | None | 'Max Risk' | 1759303623.3110654 | None | None | None
+None | None | None | None | None | None | '90th Percentile' | 870830790.7287014 | None | None | None
+'INPUT JUSTIFICATION - PUBLIC DATA SOURCES' | None | None | None | None | None | '95th Percentile' | 1106935928.4931614 | None | None | None
+'Input' | 'Value Range' | 'Source' | 'Justification' | None | None | None | None | None | None | None
+'TEF (Events/year)' | '8 - 24 - 52' | 'Verizon DBIR 2024' | 'Nigerian banks: 20-30 phishing attempts monthly (NITDA 2024)' | None | None | 'Risk Comparison' | None | None | None | None
+'Vulnerability' | '12% - 31% - 58%' | 'Proofpoint State of the Phish 2024' | 'Nigerian banks: 30-35% click rate (CBN Fraud Report 2024)' | None | None | 'Without Controls' | 607688169.0077813 | None | None | None
+'Primary Loss (₦)' | '30,000,000- 80,000,000 - 250,000,000' | 'Subject Matter expert estiate' | 'Identity / BEC Loss,Business Interruption,Data Loss / Corruption' | None | None | 'With Controls' | 416719824.42931145 | None | None | None
+'Secondary Loss (₦)' | '7,500,000-12,000,000-34000000' | 'IBM Cost of a Data Breach Report ' | 'Incident Response Cost(15–25% of total breach cost), ' | None | None | 'Risk Reduction' | 190968344.5784698 | None | None | None
+None | None | None | None | None | None | None | None | None | None | None
+None | None | None | None | None | None | None | None | None | None | None
+'INPUT PARAMETERS' | None | None | None | None | None | None | None | None | None | None
+None | 'Min' | 'Most Likely' | 'Max' | None | None | None | None | None | None | None
+'TEF (Events/year)' | 8 | 24 | 52 | None | None | None | None | None | None | None
+'Vulnerability' | 0.12 | 0.31 | 0.58 | None | None | None | None | None | None | None
+'Primary Loss (₦)' | 30000000 | 80000000 | 250000000 | None | None | None | None | None | None | None
+'Secondary Loss (₦)' | 7500000 | 12000000 | 34000000 | None | None | None | None | None | None | None
+None | None | None | None | None | None | None | None | None | None | None
+'CONTROL EFFECTIVENESS' | None | None | None | None | None | None | None | None | None | None
+'Control ID' | 'Control Name' | 'TEF Red' | 'Vuln Red' | 'LM Red' | 'Implemented?' | None | None | None | None | None
+'CTRL-015' | 'O365 Advanced Threat Protection' | 0.45 | 0.2 | 0.1 | 'Not Implemented' | None | None | None | None | None
+'CTRL-003' | 'MFA for All Users' | 0 | 0.7 | 0 | 'Not Implemented' | None | None | None | None | None
+... (truncated)
+======================================================================
+SHEET: SCN_02 dims 1036x11
+'Scenario ID' | 'SCN-02' | None | None | None | None | None | None | None | None | None
+'Scenario Name' | 'Ransomware Attack - Critical Systems' | None | None | None | None | 'Risk Summary' | None | None | None | None
+'Asset at Risk' | 'Core Banking / Loan Systems' | None | None | None | None | 'Metric' | 'Value' | None | None | None
+'Threat Actor' | 'Cybercriminal / Ransomware Gang/Privilege Abuse' | None | None | None | None | 'Average Risk' | 7228583.632949208 | None | None | None
+'Key Risk Factor' | 'HIGH - 66% of organizations attacked (Sophos 2024)' | None | None | None | None | 'Max Risk' | 26981357.949572418 | None | None | None
+None | None | None | None | None | None | '90th Percentile' | 14236868.37284643 | None | None | None
+'INPUT JUSTIFICATION - PUBLIC DATA SOURCES' | None | None | None | None | None | '95th Percentile' | 16768233.108736763 | None | None | None
+'Input' | 'Value Range' | 'Public Source' | 'Justification' | None | None | None | None | None | None | None
+'TEF (Events/year)' | '0.3 - 0.5 - 1' | 'Sophos State of Ransomware 2024' | 'Nigerian banks: 5-12 ransomware attempts annually (NITDA 2024)' | None | None | 'Risk Comparison' | None | None | None | None
+'Vulnerability' | '18% - 38% - 62%' | 'Sophos State of Ransomware 2024' | 'Nigerian banks: 35-40% vulnerability rate (CBN 2024)' | None | None | 'Without Controls' | 839597435.455063 | None | None | None
+'Primary Loss (₦)' | '120,000,000 - 180,000,000 - 250,000,000' | 'Coveware Ransomware Report 2024' | 'Global benchmark (Coveware):\nAvg ≈ $500k\nMedian ≈ $150k\nAdjust for Nigeria:\nLower ability/willingness to pay\nMore negotiation\nRegulatory pressure (e.g., Central Bank of Nigeria discourages unsafe practices)' | None | None | 'With Controls' | 7228583.632949208 | None | None | None
+'Secondary Loss (₦)' | '2,000,000 - 10,000,000 - 20,000,000' | 'CBN' | 'CBN regulatory sactions' | None | None | 'Risk Reduction' | 832368851.8221138 | None | None | None
+None | None | None | None | None | None | None | None | None | None | None
+None | None | None | None | None | None | None | None | None | None | None
+'INPUT PARAMETERS' | None | None | None | None | None | None | None | None | None | None
+None | 'Min' | 'Most Likely' | 'Max' | None | None | None | None | None | None | None
+'TEF (Events/year)' | 2 | 7 | 18 | None | None | None | None | None | None | None
+'Vulnerability' | 0.18 | 0.38 | 0.62 | None | None | None | None | None | None | None
+'Primary Loss (₦)' | 16800000 | 42000000 | 126000000 | None | None | None | None | None | None | None
+'Secondary Loss (₦)' | 12600000 | 29400000 | 67200000 | None | None | None | None | None | None | None
+None | None | None | None | None | None | None | None | None | None | None
+'CONTROL EFFECTIVENESS' | None | None | None | None | None | None | None | None | None | None
+'Control ID' | 'Control Name' | 'TEF Red' | 'Vuln Red' | 'LM Red' | 'Implemented?' | None | None | None | None | None
+'CTRL-014' | 'Data Loss Prevention (DLP)' | 0 | 0.3 | 0.45 | 'Implemented' | None | None | None | None | None
+'CTRL-001' | 'Next-Gen Firewall with IPS/IDS' | 0.35 | 0.3 | 0.15 | 'Implemented' | None | None | None | None | None
+... (truncated)
+======================================================================
+SHEET: SCN_03 dims 1037x11
+'Scenario ID' | 'SCN-03' | None | None | None | None | None | None | None | None | None
+'Scenario Name' | 'Database Corruption / Data Integrity Attack' | None | None | None | None | 'Risk Summary' | None | None | None | None
+'Asset at Risk' | 'Core Database Systems' | None | None | None | None | 'Metric' | 'Value' | None | None | None
+'Threat Actor' | 'application bug/failed patch/upgrade\nstorage failureor malicious insider activity\nImpact: Data integrity loss → incorrect balances, service disruption, reconciliation crisis' | None | None | None | None | 'Average Risk' | 10289155.599632662 | None | None | None
+'Key Risk Factor' | 'Sources like IBM Security and Gartner show:\nData corruption incidents occur from:\nsystem changes (~40%)\nhuman error (~30%)\ninfrastructure failure (~20%)' | None | None | None | None | 'Max Risk' | 34198533.87220196 | None | None | None
+None | None | None | None | None | None | '90th Percentile' | 19534841.059027355 | None | None | None
+'INPUT JUSTIFICATION - PUBLIC DATA SOURCES' | None | None | None | None | None | '95th Percentile' | 22528453.39595886 | None | None | None
+'Input' | 'Value Range' | 'Public Source' | 'Justification' | None | None | None | None | None | None | None
+'TEF (Events/year)' | '0.8 - 2.5 - 3' | 'Nigerian Banking Reports' | '1-3 major database incidents reported annually' | None | None | 'Risk Comparison' | None | None | None | None
+'Vulnerability' | '15% - 35% - 60%' | 'Industry Data' | '35% lack adequate database backup testing (CERRT)' | None | None | 'Without Controls' | 65786002.00423516 | None | None | None
+'Primary Loss (₦)' | '250,000,000 - 550,000,000 - 1,000,000,000' | 'Industry Average' | 'Derived from decomposition of database corruption impact using downtime cost estimates, recovery cost benchmarks, and data reconstruction complexity informed by industry reports (e.g., IBM Security, Gartner), adjusted for Nigerian banking operations.' | None | None | 'With Controls' | 10289155.599632662 | None | None | None
+'Secondary Loss (₦)' | 0 | None | None | None | None | 'Risk Reduction' | 55496846.4046025 | None | None | None
+None | None | None | None | None | None | None | None | None | None | None
+None | None | None | None | None | None | None | None | None | None | None
+'INPUT PARAMETERS' | None | None | None | None | None | None | None | None | None | None
+None | 'Min' | 'Most Likely' | 'Max' | None | None | None | None | None | None | None
+'TEF (Events/year)' | 0.3 | 0.5 | 1 | None | None | None | None | None | None | None
+'Vulnerability' | 0.15 | 0.35 | 0.6 | None | None | None | None | None | None | None
+'Primary Loss (₦)' | 250000000 | 550000000 | 1000000000 | None | None | None | None | None | None | None
+'Secondary Loss (₦)' | 0 | 0 | 0 | None | None | None | None | None | None | None
+None | None | None | None | None | None | None | None | None | None | None
+'CONTROL EFFECTIVENESS' | None | None | None | None | None | None | None | None | None | None
+'Control ID' | 'Control Name' | 'TEF Red' | 'Vuln Red' | 'LM Red' | 'Implemented?' | None | None | None | None | None
+'CTRL-016' | 'Database Activity Monitoring' | 0 | 0.35 | 0.35 | 'Not Implemented' | None | None | None | None | None
+'CTRL-010' | 'Immutable Backups' | 0 | 0.15 | 0.7 | 'Implemented' | None | None | None | None | None
+... (truncated)
+======================================================================
+SHEET: SCN_04 dims 1039x11
+'Scenario ID' | 'SCN-04' | None | None | None | None | None | None | None | None | None
+'Scenario Name' | 'massive data Breach' | None | None | None | None | 'Risk Summary' | None | None | None | None
+'Asset at Risk' | 'Data breach through vulnerable application/device theft' | None | None | None | None | 'Metric' | 'Value' | None | None | None
+'Threat Actor' | 'Opportunistic / Targeted Theft' | None | None | None | None | 'Average Risk' | 254459415.2959168 | None | None | None
+'Key Risk Factor' | None | None | None | None | None | 'Max Risk' | 884986452.1314886 | None | None | None
+None | None | None | None | None | None | '90th Percentile' | 485985125.3901343 | None | None | None
+'INPUT JUSTIFICATION - PUBLIC DATA SOURCES' | None | None | None | None | None | '95th Percentile' | 562503057.866393 | None | None | None
+'Input' | 'Value Range' | 'Public Source' | 'Justification' | None | None | None | None | None | None | None
+'TEF (Events/year)' | '0.3- 12 - 36' | 'Verizon DBIR 2024' | '34% of breaches involve lost/stolen devices' | None | None | 'Risk Comparison' | None | None | None | None
+'Vulnerability' | '20% - 40% - 65%' | 'Ponemon Institute' | '40% lack full-disk encryption on endpoints' | None | None | 'Without Controls' | 5989634973.314379 | None | None | None
+'Primary Loss (₦)' | '720,000,000 - 1,000,000,000 - 1,520,000,000' | 'NDPA 2023' | 'Device replacement, forensic investigation' | None | None | 'With Controls' | 254459415.2959168 | None | None | None
+'Secondary Loss (₦)' | '5000000-15000000-50000000' | None | 'Business interruption, productivity loss,' | None | None | 'Risk Reduction' | 5735175558.018462 | None | None | None
+None | None | None | None | None | None | None | None | None | None | None
+None | None | None | None | None | None | None | None | None | None | None
+'INPUT PARAMETERS' | None | None | None | None | None | None | None | None | None | None
+None | 'Min' | 'Most Likely' | 'Max' | None | None | None | None | None | None | None
+'TEF (Events/year)' | 4 | 12 | 36 | None | None | None | None | None | None | None
+'Vulnerability' | 0.2 | 0.4 | 0.65 | None | None | None | None | None | None | None
+'Primary Loss (₦)' | 720000000 | 1000000000 | 1520000000 | None | None | None | None | None | None | None
+'Secondary Loss (₦)' | 5000000 | 15000000 | 50000000 | None | None | None | None | None | None | None
+None | None | None | None | None | None | None | None | None | None | None
+'CONTROL EFFECTIVENESS' | None | None | None | None | None | None | None | None | None | None
+'Control ID' | 'Control Name' | 'TEF Red' | 'Vuln Red' | 'LM Red' | 'Implemented?' | None | None | None | None | None
+'CTRL-002' | 'Endpoint Detection & Response (EDR)' | 0.3 | 0.4 | 0.25 | 'Partial' | None | None | None | None | None
+'CTRL-014' | 'Data Loss Prevention (DLP)' | 0 | 0.3 | 0.45 | 'Implemented' | None | None | None | None | None
+... (truncated)

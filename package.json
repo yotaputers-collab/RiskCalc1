@@ -1,0 +1,27 @@
+{
+  "name": "fair-risk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FAIR Risk Management Platform",
+  "scripts": {
+    "dev": "concurrently \"cd packages/api && npm run dev\" \"cd packages/web && npm run dev\"",
+    "dev:api": "cd packages/api && npm run dev",
+    "dev:web": "cd packages/web && npm run dev",
+    "start": "concurrently \"cd packages/api && npm run start\" \"cd packages/web && npm run start\"",
+    "start:api": "cd packages/api && npm run start",
+    "start:web": "cd packages/web && npm run start",
+    "dev:all": "concurrently \"cd packages/api && npm run dev\" \"cd packages/web && npm run dev\"",
+    "start:all": "concurrently \"cd packages/api && npm run start\" \"cd packages/web && npm run start\"",
+    "db:generate": "cd packages/api && npx prisma generate",
+    "db:push": "cd packages/api && npx prisma db push",
+    "db:migrate": "cd packages/api && npx prisma migrate dev",
+    "db:studio": "cd packages/api && npx prisma studio",
+    "install:all": "pnpm install && cd packages/api && pnpm install && cd ../web && pnpm install",
+    "build": "pnpm install && pnpm build:api && pnpm build:web",
+    "build:api": "cd packages/api && pnpm build",
+    "build:web": "cd packages/web && pnpm build"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
+}

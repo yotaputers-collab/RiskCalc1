@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 0; min-height: 100vh; }
+  .app-shell { display: flex; min-height: 100vh; background: #f8fafc; }
+  
+  .sidebar { width: 256px; background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%); color: #e2e8f0; flex-shrink: 0; box-shadow: 4px 0 12px rgba(0,0,0,0.08); position: sticky; top: 0; height: 100vh; z-index: 100; }
+  .sidebar-inner { padding: 32px 0; }
+  .sidebar-brand { padding: 0 24px 32px; border-bottom: 1px solid #334155; margin-bottom: 24px; }
+  .sidebar-brand h2 { margin: 0; font-size: 17px; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+  .sidebar-brand p { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+  
+  .nav-group-title { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: #64748b; font-weight: 700; padding: 20px 24px 10px; }
+  .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 24px; font-size: 13.5px; font-weight: 500; color: #cbd5e1; cursor: pointer; transition: all 0.2s; border-left: 4px solid transparent; }
+  .nav-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+  .nav-item.active { background: rgba(37,99,235,0.12); color: #fff; border-left-color: #2563eb; }
+  .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+  
+  .main { flex: 1; padding: 32px; max-width: 1500px; background: #f8fafc; overflow-y: auto; }
+  
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; position: sticky; top: 0; background: rgba(248,250,252,0.9); backdrop-filter: blur(8px); padding-bottom: 24px; border-bottom: 1px solid #e2e8f0; z-index: 50; }
+  .topbar-title h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; color: #0f172a; }
+  .topbar-title p { font-size: 13px; color: #64748b; margin: 0; }
+  .topbar-actions { display: flex; gap: 12px; }
+  
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all 0.2s; }
+  .btn-primary { background: #2563eb; color: #fff; box-shadow: 0 4px 6px rgba(37,99,235,0.15); }
+  .btn-primary:hover { background: #1d4ed8; box-shadow: 0 6px 12px rgba(37,99,235,0.25); }
+  .btn-secondary { background: #fff; color: #334155; border-color: #e2e8f0; }
+  .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-outline { background: transparent; color: #2563eb; border-color: #2563eb; }
+  .btn-outline:hover { background: #eff6ff; }
+  .btn-ghost { background: transparent; color: #64748b; border-color: transparent; }
+  .btn-sm { padding: 8px 16px; font-size: 12px; border-radius: 8px; }
+  
+  .user-badge { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; }
+  .avatar-sm { width: 32px; height: 32px; border-radius: 8px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+  .user-info-sm { font-size: 13px; font-weight: 600; color: #0f172a; }
+  
+  .wizard-container { display: grid; grid-template-columns: 1fr 340px; gap: 32px; margin-bottom: 40px; }
+  .wizard-step-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-height: 700px; }
+  
+  .wizard-header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; padding: 32px; }
+  .wizard-header h1 { font-size: 20px; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.5px; }
+  .wizard-header p { font-size: 13px; color: #cbd5e1; margin: 0; opacity: 0.85; }
+  
+  .progress-section { padding: 24px 32px; border-bottom: 1px solid #f1f5f9; background: #fff; }
+  .progress-track { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .progress-step { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; }
+  .progress-step:not(:first-child)::before { content: ''; position: absolute; left: -50%; top: 18px; width: 100%; height: 2px; background: #e2e8f0; z-index: 1; }
+  .progress-step.completed::before { background: #22c55e; }
+  .step-circle { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #e2e8f0; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #64748b; position: relative; }
+  .progress-step.completed .step-circle { border-color: #22c55e; background: #22c55e; color: #fff; }
+  .progress-step.active .step-circle { border-color: #2563eb; background: #2563eb; color: #fff; font-size: 16px; }
+  .step-label { font-size: 11px; font-weight: 600; margin-top: 6px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+  .progress-step.active .step-label { color: #2563eb; }
+  .progress-step.completed .step-label { color: #16a34a; }
+  
+  .step-number-badge { font-size: 14px; font-weight: 700; color: #64748b; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  
+  .wizard-body { padding: 32px; flex: 1; overflow-y: auto; background: #f8fafc; }
+  .section-title { font-size: 17px; font-weight: 700; margin: 0 0 10px; color: #0f172a; letter-spacing: -0.5px; }
+  .section-subtitle { font-size: 13px; color: #64748b; margin: 0 0 24px; line-height: 1.5; }
+  
+  .form-group { margin-bottom: 24px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px; }
+  .form-input { width: 100%; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; color: #0f172a; background: #fff; transition: all 0.2s; box-sizing: border-box; }
+  .form-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  .form-select { width: 100%; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; color: #0f172a; background: #fff; cursor: pointer; transition: all 0.2s; box-sizing: border-box; }
+  .form-select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  .form-textarea { width: 100%; min-height: 120px; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; color: #0f172a; background: #fff; resize: vertical; transition: all 0.2s; box-sizing: border-box; }
+  .form-textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  
+  .input-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  
+  .value-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; }
+  .value-row label { font-size: 12px; font-weight: 600; color: #64748b; min-width: 90px; }
+  .value-row input { flex: 1; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-family: monospace; font-weight: 600; }
+  
+  .wizard-footer { padding: 24px 32px; border-top: 1px solid #f1f5f9; background: #fff; display: flex; justify-content: space-between; align-items: center; }
+  
+  .ai-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-height: 700px; }
+  .ai-header { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); color: #1e40af; padding: 20px 24px; border-bottom: 1px solid #bfdbfe; }
+  .ai-header-flex { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .ai-icon { width: 32px; height: 32px; border-radius: 10px; background: #2563eb; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
+  .ai-header-title { font-size: 14px; font-weight: 700; color: #1e40af; }
+  .ai-header-sub { font-size: 12px; color: #475569; margin-top: 2px; }
+  .ai-confidence-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 12px; color: #1d4ed8; background: #dbeafe; margin-top: 6px; }
+  
+  .ai-body { padding: 20px 24px; flex: 1; overflow-y: auto; background: #fff; }
+  .ai-suggestion { margin-bottom: 24px; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; position: relative; }
+  .ai-suggestion.high-confidence { border-left: 4px solid #10b981; }
+  .ai-suggestion.medium-confidence { border-left: 4px solid #f59e0b; }
+  .ai-suggestion.low-confidence { border-left: 4px solid #ef4444; }
+  
+  .ai-suggestion-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; }
+  .ai-suggestion-type { font-size: 12px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; }
+  .ai-suggestion-confidence { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+  .conf-high { background: #dcfce7; color: #15803d; }
+  .conf-medium { background: #fef3c7; color: #92400e; }
+  .conf-low { background: #fee2e2; color: #991b1b; }
+  
+  .ai-suggestion-title { font-size: 15px; font-weight: 600; color: #0f172a; margin: 0 0 8px; }
+  .ai-suggestion-value { font-size: 15px; font-weight: 700; color: #2563eb; font-family: monospace; margin-bottom: 8px; }
+  .ai-basis { font-size: 12px; color: #475569; line-height: 1.45; margin-bottom: 8px; }
+  .ai-source-label { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; display: inline-block; }
+  
+  .ai-action-row { display: flex; gap: 12px; margin-top: 12px; }
+  .btn-accept { background: #10b981; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; flex: 1; }
+  .btn-accept:hover { background: #059669; }
+  .btn-edit { background: transparent; color: #64748b; border: 1px solid #e2e8f0; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; flex: 1; }
+  .btn-edit:hover { background: #f1f5f9; border-color: #cbd5e1; }
+  
+  .ai-footer { padding: 16px 24px; background: #f8fafc; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b; text-align: center; }
+  
+  /* Data Sources Section */
+  .data-sources-section { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 20px 0; }
+  .data-sources-title { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 16px; display: flex; align-items: center; gap: 6px; }
+  .data-source-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border-radius: 8px; margin-bottom: 6px; border: 1px solid #e2e8f0; }
+  .data-source-icon { width: 24px; height: 24px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border: 1px solid #cbd5e1; flex-shrink: 0; }
+  .data-source-name { font-size: 12px; font-weight: 600; color: #334155; }
+  .data-source-status { font-size: 11px; color: #64748b; margin-left: auto; }
+  .data-source-status.connected { color: #10b981; font-weight: 600; }
+  .data-source-status.disconnected { color: #64748b; }
+  .data-source-status.connecting { color: #f59e0b; }
+  
+  .data-connector-btn { background: #2563eb; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; margin-right: 6px; }
+  .data-connector-btn.secondary { background: #64748b; }
+  .data-connector-btn.small { padding: 4px 8px; font-size: 10px; }
+  
+  .empty-state-data { text-align: center; padding: 20px; color: #64748b; }
+  
+  .provenance-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
+  .provenance-org { background: #dbeafe; color: #1e40af; }
+  .provenance-siem { background: #f0f4ff; color: #2563eb; }
+  .provenance-vapt { background: #f0f9ff; color: #0891b2; }
+  .provenance-report { background: #fdf4ff; color: #c084fc; }
+  .provenance-benchmark { background: #f3f4f6; color: #64748b; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-brand">
+        <h2>FAIR<span style="color:#94a3b8;"> Risk</span></h2>
+        <span>Risk Management Platform</span>
+      </div>
+      <div class="nav-group-title">Assessment</div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11c0 5-3.5 7.5-9 11-5.5-3.5-9-6-9-11z"/></svg>
+        Risk Wizard
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/></svg>
+        Risk Scenarios
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+        Control Library
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+        Assessment History
+      </div>
+      <div class="nav-group-title">Organisation</div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+        Users &amp; Roles
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Audit Trail
+      </div>
+    </div>
+  </div>
+  
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title">
+        <h1>FAIR Risk Assessment Wizard</h1>
+        <p>Step 3 of 6 · TEF (Threat Event Frequency) · Federal Mortgage Bank of Nigeria</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/></svg> Cancel</button>
+        <button class="btn btn-outline btn-sm">Save Draft</button>
+        <button class="btn btn-primary btn-sm">Next →</button>
+      </div>
+    </div>
+    
+    <div class="wizard-container">
+      <div class="wizard-step-panel">
+        <div class="wizard-header">
+          <h1>Risk Assessment Wizard</h1>
+          <p>FAIR Methodology · Multi-organisation · AI-Assisted</p>
+        </div>
+        
+        <div class="progress-section">
+          <div class="progress-track">
+            <div class="progress-step completed">
+              <div class="step-circle">✓</div>
+              <div class="step-label">Org &amp; Context</div>
+            </div>
+            <div class="progress-step completed">
+              <div class="step-circle">✓</div>
+              <div class="step-label">Scenario</div>
+            </div>
+            <div class="progress-step active">
+              <div class="step-circle">3</div>
+              <div class="step-label">TEF</div>
+            </div>
+            <div class="progress-step">
+              <div class="step-circle">4</div>
+              <div class="step-label">Vulnerability</div>
+            </div>
+            <div class="progress-step">
+              <div class="step-circle">5</div>
+              <div class="step-label">Loss Magnitude</div>
+            </div>
+            <div class="progress-step">
+              <div class="step-circle">6</div>
+              <div class="step-label">Controls &amp; Simulation</div>
+            </div>
+          </div>
+          <div class="step-number-badge">Step 3 of 6 · TEF (Threat Event Frequency)</div>
+        </div>
+        
+        <div class="wizard-body">
+          <h2 class="section-title">TEF (Threat Event Frequency)</h2>
+          <p class="section-subtitle">Estimate the frequency of threat events per year (Min / Likely / Max).</p>
+          
+          <div class="form-group">
+            <label class="form-label">Event Type</label>
+            <select class="form-select">
+              <option>Phishing Attack (Credential Theft)</option>
+              <option>Malware Infection</option>
+              <option>Insider Threat</option>
+              <option>DDoS Attack</option>
+            </select>
+          </div>
+          
+          <div class="input-row">
+            <div class="value-row">
+              <label>Min (events/year)</label>
+              <input type="number" value="8">
+            </div>
+            <div class="value-row">
+              <label>Likely (events/year)</label>
+              <input type="number" value="24">
+            </div>
+            <div class="value-row">
+              <label>Max (events/year)</label>
+              <input type="number" value="52">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Distribution</label>
+            <select class="form-select">
+              <option>Triangular</option>
+              <option>Normal</option>
+              <option>Lognormal</option>
+              <option>Poisson</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Additional Notes</label>
+            <textarea class="form-textarea" placeholder="Additional context for this frequency estimate..."></textarea>
+          </div>
+        </div>
+        
+        <div class="wizard-footer">
+          <div>
+            <span class="status-badge status-draft">Draft</span>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-ghost btn-sm">← Back</button>
+            <button class="btn btn-primary btn-sm">Next →</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="ai-panel">
+        <div class="ai-header">
+          <div class="ai-header-flex">
+            <div class="ai-icon">✨</div>
+            <div>
+              <div class="ai-header-title">AI Risk Intelligence</div>
+              <div class="ai-header-sub">Context-aware suggestions · Confidence 92%</div>
+            </div>
+          </div>
+          <div class="ai-confidence-badge">High Confidence · Auto-appearing</div>
+        </div>
+        
+        <div class="ai-body">
+          <!-- Data Sources Section -->
+          <div class="data-sources-section">
+            <div class="data-sources-title">
+              <span>Data Sources</span>
+              <span class="provenance-badge provenance-org">Org Data</span>
+            </div>
+            <div id="data-sources-list">
+              <div class="empty-state-data" style="margin-top: 12px;">
+                No external data sources connected
+              </div>
+              <div style="font-size:11px;color:#64748b;margin-top:8px;">
+                Connect SIEM, VAPT, or upload security reports to enrich AI suggestions
+              </div>
+            </div>
+            <div style="margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
+              <button class="data-connector-btn secondary" onclick="connectSIEM()">Connect SIEM</button>
+              <button class="data-connector-btn secondary" onclick="connectVAPT()">Connect VAPT</button>
+              <button class="data-connector-btn secondary" onclick="uploadReport()">Upload Report</button>
+            </div>
+          </div>
+          
+          <!-- AI Suggestions -->
+          <div class="ai-suggestion high-confidence">
+            <div class="ai-suggestion-header">
+              <span class="ai-suggestion-type">TEF Estimate</span>
+              <span class="ai-suggestion-confidence conf-high">High</span>
+            </div>
+            <div class="ai-suggestion-title">8 – 24 – 52 events/year</div>
+            <div class="ai-suggestion-value">Min – Likely – Max</div>
+            <div class="ai-source-label">Basis / Justification</div>
+            <div class="ai-basis">SIEM data shows 12 observed phishing attempts in the last 30 days → ~144/year observed; adjusted upward for unobserved events yields 8-52 range. Industry benchmark for Nigerian banks (CBN Report 2024).</div>
+            <div class="provenance-badge provenance-siem">SIEM: 12 observed events/30d</div>
+            <div class="provenance-badge provenance-benchmark">Benchmark: CBN 2024</div>
+            <div class="ai-action-row">
+              <button class="btn-accept">Accept</button>
+              <button class="btn-edit">Edit</button>
+            </div>
+          </div>
+          
+          <div class="ai-suggestion medium-confidence">
+            <div class="ai-suggestion-header">
+              <span class="ai-suggestion-type">Distribution Recommendation</span>
+              <span class="ai-suggestion-confidence conf-medium">Medium</span>
+            </div>
+            <div class="ai-suggestion-title">Poisson Distribution</div>
+            <div class="ai-suggestion-value">Recommended</div>
+            <div class="ai-source-label">Basis / Justification</div>
+            <div class="ai-basis">Given observed rate of ~0.4 events/day, Poisson distribution fits best for rare-event frequency modeling (FAIR ontology). SIEM historical pattern supports this.</div>
+            <div class="provenance-badge provenance-siem">SIEM Historical Pattern</div>
+            <div class="ai-action-row">
+              <button class="btn-accept">Auto-select</button>
+              <button class="btn-edit">Edit</button>
+            </div>
+          </div>
+          
+          <div class="ai-suggestion high-confidence">
+            <div class="ai-suggestion-header">
+              <span class="ai-suggestion-type">Vulnerability Context</span>
+              <span class="ai-suggestion-confidence conf-high">High</span>
+            </div>
+            <div class="ai-suggestion-title">Phishing Attack (Credential Theft)</div>
+            <div class="ai-suggestion-value">Suggested Event Type</div>
+            <div class="ai-source-label">Basis / Justification</div>
+            <div class="ai-basis">VAPT scan shows 3 critical vulnerabilities in email infrastructure; 87% of similar breaches involve credential theft (Verizon DBIR 2024).</div>
+            <div class="provenance-badge provenance-vapt">VAPT: 3 critical findings</div>
+            <div class="ai-action-row">
+              <button class="btn-accept">Accept</button>
+              <button class="btn-edit">Edit</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="ai-footer">
+          AI suggestions auto-appear at each step · All values include source basis · Accept to auto-populate fields · Data sources: SIEM / VAPT / Audit Reports / Industry benchmarks
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function connectSIEM() {
+  const btn = event.target;
+  btn.textContent = 'Connecting...';
+  btn.className = 'data-connector-btn connecting';
+  setTimeout(() => {
+    btn.textContent = 'Connected';
+    btn.className = 'data-connector-btn connected';
+    renderDataSources();
+  }, 1500);
+}
+
+function connectVAPT() {
+  const btn = event.target;
+  btn.textContent = 'Connecting...';
+  btn.className = 'data-connector-btn connecting';
+  setTimeout(() => {
+    btn.textContent = 'Connected';
+    btn.className = 'data-connector-btn connected';
+    renderDataSources();
+  }, 1500);
+}
+
+function uploadReport() {
+  alert('Report upload dialog would open here');
+}
+
+function renderDataSources() {
+  const container = document.getElementById('data-sources-list');
+  container.innerHTML = `
+    <div class="data-source-item">
+      <div class="data-source-icon">🔐</div>
+      <div>
+        <span class="data-source-name">SIEM (Splunk/Sentinel)</span>
+        <span class="data-source-status connected">Connected</span>
+      </div>
+    </div>
+    <div class="data-source-item">
+      <div class="data-source-icon">🔍</div>
+      <div>
+        <span class="data-source-name">VAPT Scanner</span>
+        <span class="data-source-status connected">Connected</span>
+      </div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
