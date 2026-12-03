@@ -238,7 +238,7 @@ app.patch('/api/risk-assessments/:orgId/:assessmentId', authenticate, async (req
         where: { assessmentId: assessment.id },
         update: { min: data.tef.min, likely: data.tef.likely, max: data.tef.max },
         create: { min: data.tef.min, likely: data.tef.likely, max: data.tef.max, assessmentId: assessment.id },
-      };
+      });
     }
     
     // Only update vulnerability if step >= 4
