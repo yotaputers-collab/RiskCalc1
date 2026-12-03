@@ -77,7 +77,8 @@ model RiskAssessment {
 
   // Step 4: Vulnerability
   threatCapability String?
-  vulnerabilityProbability VulnProbabilities?
+  vulnerabilityProbability VulnProbabilities? @relation("AssessmentVulnProb")
+  lossMagnitude LossMagnitude? @relation("AssessmentLossMagnitude")
 
   // Step 6: Controls & Simulation
   controls         Controls?   @relation("RiskAssessmentControls")
