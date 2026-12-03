@@ -73,8 +73,7 @@ model RiskAssessment {
   threatActor      String?
 
   // Step 3: Threat Event Frequency (TEF)
-  tefs            TEF[]
-  tef              TEF?
+  tef              TEF?   @relation("AssessmentTEF")
 
   // Step 4: Vulnerability
   threatCapability String?
