@@ -150,7 +150,7 @@ model LossMagnitude {
   likely          BigInt
   max             BigInt
   currency        String  @default("NGN")
-  lossEventType  LossEventType @default(FRAUD)
+  lossEventType  LossEventType @default(FUNDS_TRANSFER_FRAUD)
 
   assessment RiskAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
 }

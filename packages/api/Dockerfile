@@ -6,6 +6,9 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 
+# Install OpenSSL for Prisma on Alpine
+RUN apk add --no-cache openssl
+
 # Copy source files
 COPY prisma/schema.prisma ./prisma/
 COPY src ./src
