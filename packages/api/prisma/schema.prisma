@@ -1,4 +1,4 @@
-// FAIR Risk Management Platform - Database Schema
+# FAIR Risk Management Platform - Database Schema
 // Multi-organisation with org_id data isolation
 generator client {
   provider = "prisma-client-js"
@@ -20,10 +20,8 @@ model Organisation {
   createdAt DateTime @default(now()) @db.Timestamp(6)
   updatedAt DateTime @updatedAt @db.Timestamp(6)
 
-  // RBAC: users belong to orgs via membership
   memberships Membership[]
 
-  // Risk assessments scoped to this org
   riskAssessments RiskAssessment[]
 }
 
@@ -34,8 +32,8 @@ model Membership {
   role       Role     @default(ASSESSOR)
   createdAt DateTime @default(now()) @db.Timestamp(6)
 
-  org      Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  org      Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade, map: OrgMembership)
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade, map: UserMembership)
 }
 
 enum Role {
@@ -75,18 +73,16 @@ model RiskAssessment {
   threatActor      String?
 
   // Step 3: Threat Event Frequency (TEF)
+  tefs            TEF[]
   tef              TEF?
 
   // Step 4: Vulnerability
   threatCapability String?
   vulnerabilityProbability VulnProbabilities?
 
-  // Step 5: Loss Magnitude
-  lossMagnitude   LossMagnitude?
-
   // Step 6: Controls & Simulation
-  controls         Controls?
-  simulation        Simulation?
+  controls         Controls? @relation("RiskAssessmentControls")
+  simulation        Simulation? @relation("RiskAssessmentSimulation")
 
   // Metadata
   createdBy       String?  @db.Uuid
@@ -98,7 +94,7 @@ model RiskAssessment {
   userOverrides   Json?    // per-step constraints from human review
   provenanceChain Json?    // full trace: step → tool → result → estimate → decision
 
-  org              Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  org              Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade, map: "orgAssessment")
 
   @@index([orgId, status])
 }
@@ -121,38 +117,38 @@ enum ScenarioType {
 // TEF: Threat Event Frequency
 model TEF {
   id               String   @id @default(uuid()) @db.Uuid
-  assessmentId    String   @db.Uuid
+  assessmentId    String   @db.Uuid @unique
   min             Int?
   likely          Int?
   max             Int?
   currency        String  @default("NGN")
 
-  assessment RiskAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  assessment RiskAssessment @relation("AssessmentTEF", fields: [assessmentId], references: [id], onDelete: Cascade)
 }
 
 // Vulnerability: Min/Likely/Max probabilities
 model VulnProbabilities {
   id               String   @id @default(uuid()) @db.Uuid
-  assessmentId    String   @db.Uuid
+  assessmentId    String   @db.Uuid @unique
   min             Int?
   likely          Int?
   max             Int?
   threatCapability String?
 
-  assessment RiskAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  assessment RiskAssessment @relation("AssessmentVulnProb", fields: [assessmentId], references: [id], onDelete: Cascade)
 }
 
 // Loss Magnitude: Min/Likely/Max
 model LossMagnitude {
   id               String   @id @default(uuid()) @db.Uuid
-  assessmentId    String   @db.Uuid
+  assessmentId    String   @db.Uuid @unique
   min             BigInt
   likely          BigInt
   max             BigInt
   currency        String  @default("NGN")
   lossEventType  LossEventType @default(FUNDS_TRANSFER_FRAUD)
 
-  assessment RiskAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  assessment RiskAssessment @relation("AssessmentLossMagnitude", fields: [assessmentId], references: [id], onDelete: Cascade)
 }
 
 enum LossEventType {
@@ -165,7 +161,7 @@ enum LossEventType {
 // Controls & Simulation
 model Controls {
   id               String   @id @default(uuid()) @db.Uuid
-  assessmentId    String   @db.Uuid
+  assessmentId    String   @db.Uuid @unique
   mfaEnabled      Boolean  @default(false)
   emailFiltering  Boolean  @default(false)
   edrEnabled      Boolean  @default(false)
@@ -173,18 +169,18 @@ model Controls {
   sandboxing      Boolean  @default(false)
   zeroTrust       Boolean  @default(false)
 
-  simulation Simulation?
+  assessment RiskAssessment @relation("RiskAssessmentControls", fields: [assessmentId], references: [id], onDelete: Cascade)
 }
 
 model Simulation {
   id               String   @id @default(uuid()) @db.Uuid
-  assessmentId    String   @db.Uuid
+  assessmentId    String   @db.Uuid @unique
   iterations      Int      @default(1000)
   status          SimulationStatus @default(PENDING)
   results         Json?
   completedAt     DateTime?
 
-  controls Controls @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  assessment RiskAssessment @relation("RiskAssessmentSimulation", fields: [assessmentId], references: [id], onDelete: Cascade)
 }
 
 enum SimulationStatus {
@@ -220,8 +216,8 @@ model AgentJob {
   createdAt      DateTime         @default(now()) @db.Timestamp(6)
   updatedAt      DateTime         @updatedAt @db.Timestamp(6)
 
-  assessment    RiskAssessment   @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
-  org            Organisation     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  assessment    RiskAssessment   @relation("AssessmentAgentJob", fields: [assessmentId], references: [id], onDelete: Cascade)
+  org            Organisation     @relation("OrgAgentJob", fields: [orgId], references: [id], onDelete: Cascade)
 
   @@index([assessmentId])
   @@index([orgId, status])
@@ -236,7 +232,7 @@ model AgentStepReview {
   humanValue      Json?
   reviewedAt      DateTime            @default(now()) @db.Timestamp(6)
 
-  job             AgentJob            @relation(fields: [agentJobId], references: [id], onDelete: Cascade)
+  job             AgentJob            @relation("AgentStepReviewJob", fields: [agentJobId], references: [id], onDelete: Cascade)
 
   @@index([agentJobId])
 }
