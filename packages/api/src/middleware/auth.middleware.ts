@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { PrismaClient } from '@prisma/client';
 import { prisma } from '@/services/prisma.service';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 // ============================================================================
 // JWT Authentication Middleware with httpOnly cookie support
@@ -15,7 +15,7 @@ export interface AuthenticatedRequest extends Request {
     id: string;
     name: string;
     email: string;
-    azureId: string;
+    azureId: string | null;
   };
   prisma?: PrismaClient;
 }
@@ -33,7 +33,8 @@ export const authenticate = async (
     }
 
     const token = authHeader.split(' ')[1];
-    const decoded: any = jwt.verify(token, process.env.JWT_SECRET);
+    const jwtSecret = process.env.JWT_SECRET || 'dev-secret-change-in-production';
+    const decoded: any = jwt.verify(token, jwtSecret);
     
     if (!decoded || !decoded.userId || !decoded.orgId) {
       return res.status(401).json({ error: 'Invalid or expired token' });

@@ -201,7 +201,7 @@ export class AgentOrchestrator {
     if (step === 6) updateData.controls = estimate;
 
     // Provenance chain
-    const provenanceChain = (assessment?.provenanceChain as Record<number, any>[]) || [];
+    const provenanceChain: any[] = (assessment?.provenanceChain as any[]) || [];
     provenanceChain.push({ step, estimate, confidence: 100, provenance, timestamp: new Date() });
 
     await this.prisma.riskAssessment.update({

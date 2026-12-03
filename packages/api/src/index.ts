@@ -101,7 +101,7 @@ app.get('/api/auth/callback', async (req, res) => {
     });
 
     await prisma.membership.upsert({
-      where: { orgId_userId: { orgId: (req.query.orgId as string) || '', userId: user.id } },
+      where: { orgId: (req.query.orgId as string) || '', userId: user.id },
       update: { role: 'ASSESSOR' },
       create: {
         orgId: (req.query.orgId as string) || '',
@@ -193,7 +193,7 @@ app.post('/api/risk-assessments/:orgId', authenticate, async (req: Authenticated
   
   try {
     const body = createValidation.parse(req.body);
-    assessmentData = {
+    const assessmentData = {
       ...body,
       orgId: req.orgId!,
       currentStep: 1,
@@ -209,7 +209,7 @@ app.post('/api/risk-assessments/:orgId', authenticate, async (req: Authenticated
     
     res.status(201).json(assessment);
   } catch (error) {
-    res.status(400).json({ error: 'Invalid assessment data', details: error.errors });
+    res.status(400).json({ error: 'Invalid assessment data', details: (error as any)?.errors || (error as Error)?.message });
   }
 });
 
@@ -234,7 +234,7 @@ app.patch('/api/risk-assessments/:orgId/:assessmentId', authenticate, async (req
     
     // Only update TEF if step >= 3
     if (Number(step) >= 3 && data?.tef) {
-      await prisma.tef.upsert({
+      await prisma.tEF.upsert({
         where: { assessmentId: assessment.id },
         update: { min: data.tef.min, likely: data.tef.likely, max: data.tef.max },
         create: { min: data.tef.min, likely: data.tef.likely, max: data.tef.max, assessmentId: assessment.id },

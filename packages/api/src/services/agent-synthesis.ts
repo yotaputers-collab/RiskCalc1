@@ -40,7 +40,7 @@ export function synthesizeStep3(context: any, toolResults: ToolResult[]): Synthe
   // Weighted combination (simplified)
   const siemTEF = siemData?.data?.threatEventFrequency || { min: 1, likely: 5, max: 20 };
   const benchmarkTEF = benchmarkData?.data?.tef || { min: 2, likely: 8, max: 30 };
-  const historicalAvg = historicalData?.data?.reduce((sum, a) => sum + (a.simulation?.result?.ale || 0), 0) / 
+  const historicalAvg = historicalData?.data?.reduce((sum: number, a: any) => sum + (a.simulation?.result?.ale || 0), 0) / 
                         (historicalData?.data?.length || 1) || 0;
   
   // Simple weighted average: 50% SIEM, 30% benchmark, 20% historical
@@ -87,7 +87,7 @@ export function synthesizeStep5(context: any, toolResults: ToolResult[]): Synthe
   const historicalData = toolResults.find(r => r.provenance.some(p => p.startsWith('historical')));
   
   const benchmarkLoss = benchmarkData?.data?.lossMagnitude || { min: 1000000, likely: 10000000, max: 100000000 };
-  const historicalAvg = historicalData?.data?.reduce((sum, a) => sum + (a.simulation?.result?.ale || 0), 0) / 
+  const historicalAvg = historicalData?.data?.reduce((sum: number, a: any) => sum + (a.simulation?.result?.ale || 0), 0) / 
                         (historicalData?.data?.length || 1) || benchmarkLoss.likely;
   
   let loss = benchmarkLoss.likely * 0.7 + historicalAvg * 0.3;

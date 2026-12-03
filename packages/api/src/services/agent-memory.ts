@@ -12,8 +12,8 @@ export async function getOrgMemory(prisma: PrismaClient, orgId: string): Promise
 
   const memoryContext: OrgMemoryContext = {
     orgId,
-    avgActualLoss: memory?.avgActualLoss ?? 0,
-    controlEffectiveness: memory?.controlEffectiveness ?? {},
+    avgActualLoss: typeof memory?.avgActualLoss === 'number' ? memory.avgActualLoss : 0,
+    controlEffectiveness: (memory?.controlEffectiveness as Record<string, number>) ?? {},
     priorAssessments: [],
   };
 
@@ -32,7 +32,7 @@ export async function updateOrgMemory(
       where: { orgId },
       data: {
         avgActualLoss: assessment.avgActualLoss ?? existing.avgActualLoss,
-        controlEffectiveness: { ...existing.controlEffectiveness, ...assessment.controlEffectiveness },
+        controlEffectiveness: { ...((existing.controlEffectiveness as Record<string, number>) ?? {}), ...(assessment.controlEffectiveness ?? {}) },
         updatedAt: new Date(),
       },
     });
