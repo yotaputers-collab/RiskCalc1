@@ -11,6 +11,7 @@ RUN apk add --no-cache openssl
 
 # Copy source files
 COPY prisma/schema.prisma ./prisma/
+COPY tsconfig.json ./
 COPY src ./src
 
 # Generate Prisma client
