@@ -1,4 +1,4 @@
-# FAIR Risk Management Platform - Database Schema
+// FAIR Risk Management Platform - Database Schema
 // Multi-organisation with org_id data isolation
 generator client {
   provider = "prisma-client-js"
@@ -21,8 +21,8 @@ model Organisation {
   updatedAt DateTime @updatedAt @db.Timestamp(6)
 
   memberships Membership[]
-
   riskAssessments RiskAssessment[]
+  agentJobs AgentJob[] @relation("OrgAgentJob")
 }
 
 model Membership {
@@ -81,8 +81,11 @@ model RiskAssessment {
   vulnerabilityProbability VulnProbabilities?
 
   // Step 6: Controls & Simulation
-  controls         Controls? @relation("RiskAssessmentControls")
+  controls         Controls?   @relation("RiskAssessmentControls")
   simulation        Simulation? @relation("RiskAssessmentSimulation")
+
+  // Agent jobs (one-to-many)
+  agentJobs   AgentJob[]   @relation("AssessmentAgentJob")
 
   // Metadata
   createdBy       String?  @db.Uuid
@@ -158,7 +161,7 @@ enum LossEventType {
   REGULATORY_FINE
 }
 
-// Controls & Simulation
+// Controls & Simulation (one-to-one with RiskAssessment)
 model Controls {
   id               String   @id @default(uuid()) @db.Uuid
   assessmentId    String   @db.Uuid @unique
@@ -218,6 +221,8 @@ model AgentJob {
 
   assessment    RiskAssessment   @relation("AssessmentAgentJob", fields: [assessmentId], references: [id], onDelete: Cascade)
   org            Organisation     @relation("OrgAgentJob", fields: [orgId], references: [id], onDelete: Cascade)
+
+  stepReviews    AgentStepReview[] @relation("AgentStepReviewJob")
 
   @@index([assessmentId])
   @@index([orgId, status])
